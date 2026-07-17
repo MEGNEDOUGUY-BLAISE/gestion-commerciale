@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block titre %}Nouvelle vente{% endblock %}
+{% block contenu %}
+<h4><i class="bi bi-cart-plus"></i> Nouvelle vente client</h4>
+<p class="text-muted">La facture de vente sera générée automatiquement et le stock diminué. Le stock disponible est contrôlé.</p>
+<form method="post">{% csrf_token %}
+  <div class="card mb-3"><div class="card-body">
+    <div class="row">
+      <div class="col-md-6 mb-3"><label class="form-label">Client</label>{{ form.client }}
+        {% for e in form.client.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+      <div class="col-md-3 mb-3"><label class="form-label">Date</label>{{ form.date }}</div>
+      <div class="col-md-3 mb-3"><label class="form-label">Taux TVA (%)</label>{{ form.taux_tva }}</div>
+    </div>
+  </div></div>
+  <div class="card mb-3">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <strong>Articles</strong>
+      <button type="button" id="ajouter-ligne" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg"></i> Ajouter une ligne</button>
+    </div>
+    <div class="card-body">
+      {{ formset.management_form }}
+      {% for e in formset.non_form_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+      <table class="table" id="table-lignes">
+        <thead><tr><th style="width:50%">Produit</th><th>Quantité</th><th>Prix unitaire HT</th></tr></thead>
+        <tbody>
+        {% for f in formset %}
+          <tr class="ligne-formulaire">
+            <td>{{ f.id }}{{ f.produit }}{% for e in f.produit.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
+            <td>{{ f.quantite }}{% for e in f.quantite.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
+            <td>{{ f.prix_unitaire }}{% for e in f.prix_unitaire.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+              {% for e in f.non_field_errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Valider la vente</button>
+  <a href="{% url 'vente_liste' %}" class="btn btn-secondary">Annuler</a>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('ajouter-ligne').addEventListener('click', function () {
+  const total = document.getElementById('id_lignes-TOTAL_FORMS');
+  const tbody = document.querySelector('#table-lignes tbody');
+  const modele = tbody.querySelector('tr.ligne-formulaire');
+  const clone = modele.cloneNode(true);
+  const n = parseInt(total.value);
+  clone.querySelectorAll('select, input').forEach(function (el) {
+    el.name = el.name.replace(/lignes-\d+-/, 'lignes-' + n + '-');
+    el.id = el.id.replace(/lignes-\d+-/, 'lignes-' + n + '-');
+    if (el.tagName === 'SELECT') el.selectedIndex = 0; else el.value = '';
+  });
+  clone.querySelectorAll('.text-danger').forEach(function (el) { el.remove(); });
+  tbody.appendChild(clone);
+  total.value = n + 1;
+});
+</script>
+{% endblock %}

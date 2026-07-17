@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block titre %}État du stock{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4><i class="bi bi-boxes"></i> État du stock</h4>
+  <span class="badge bg-primary fs-6">Valeur totale : {{ valeur_totale }}</span>
+</div>
+<div class="alert alert-info"><i class="bi bi-info-circle"></i>
+  Le stock est géré automatiquement : entrées par les achats, sorties par les ventes.</div>
+<div class="card"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+  <thead class="table-light"><tr><th>Référence</th><th>Désignation</th><th>Catégorie</th><th class="text-center">Quantité</th><th class="text-center">Seuil</th><th class="text-end">Valeur (P.A.)</th><th class="text-center">État</th></tr></thead>
+  <tbody>
+  {% for p in produits %}
+    <tr>
+      <td>{{ p.reference }}</td><td>{{ p.designation }}</td><td>{{ p.categorie.nom }}</td>
+      <td class="text-center">{{ p.quantite_stock }}</td><td class="text-center">{{ p.seuil_alerte }}</td>
+      <td class="text-end">{{ p.valeur_stock }}</td>
+      <td class="text-center">
+        {% if p.en_rupture %}<span class="badge bg-danger">Rupture</span>
+        {% elif p.sous_seuil %}<span class="badge bg-warning text-dark">Alerte</span>
+        {% else %}<span class="badge bg-success">OK</span>{% endif %}
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">Aucun produit.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% endblock %}

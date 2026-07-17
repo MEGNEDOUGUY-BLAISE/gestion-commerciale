@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block titre %}Historique client{% endblock %}
+{% block contenu %}
+<h4><i class="bi bi-clock-history"></i> Historique d'achats — {{ client.nom }}</h4>
+<p class="text-muted">Total TTC : <strong>{{ client.total_achats }}</strong> — Créance : <strong class="text-danger">{{ client.creance }}</strong></p>
+<div class="card"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+  <thead class="table-light"><tr><th>Facture</th><th>Date</th><th class="text-end">HT</th><th class="text-end">TTC</th><th class="text-end">Payé</th><th class="text-end">Reste</th><th class="text-center">Statut</th></tr></thead>
+  <tbody>
+  {% for v in ventes %}
+    <tr>
+      <td><a href="{% url 'vente_detail' v.pk %}">{{ v.numero }}</a></td>
+      <td>{{ v.date|date:'d/m/Y H:i' }}</td>
+      <td class="text-end">{{ v.montant_ht }}</td><td class="text-end">{{ v.montant_ttc }}</td>
+      <td class="text-end">{{ v.montant_paye }}</td><td class="text-end">{{ v.reste_a_payer }}</td>
+      <td class="text-center">{% if v.est_soldee %}<span class="badge bg-success">Soldée</span>{% else %}<span class="badge bg-warning text-dark">Non soldée</span>{% endif %}</td>
+    </tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">Aucune vente pour ce client.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div></div>
+<a href="{% url 'client_liste' %}" class="btn btn-secondary mt-3">Retour</a>
+{% endblock %}

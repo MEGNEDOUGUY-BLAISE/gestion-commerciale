@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block titre %}Achats{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4><i class="bi bi-cart-plus"></i> Achats fournisseurs</h4>
+  <a href="{% url 'achat_nouveau' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nouvel achat</a>
+</div>
+<div class="card"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+  <thead class="table-light"><tr><th>N° Facture</th><th>Fournisseur</th><th>Date</th><th class="text-end">TTC</th><th class="text-end">Payé</th><th class="text-end">Reste</th><th class="text-center">Statut</th></tr></thead>
+  <tbody>
+  {% for a in achats %}
+    <tr>
+      <td><a href="{% url 'achat_detail' a.pk %}">{{ a.numero }}</a></td>
+      <td>{{ a.fournisseur.nom }}</td><td>{{ a.date|date:'d/m/Y H:i' }}</td>
+      <td class="text-end">{{ a.montant_ttc }}</td><td class="text-end">{{ a.montant_paye }}</td>
+      <td class="text-end">{{ a.reste_a_payer }}</td>
+      <td class="text-center">{% if a.est_soldee %}<span class="badge bg-success">Soldée</span>{% else %}<span class="badge bg-warning text-dark">Non soldée</span>{% endif %}</td>
+    </tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">Aucun achat enregistré.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block titre %}Facture {{ doc.numero }}{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+  <h4><i class="bi bi-receipt"></i> Facture {% if type_doc == 'achat' %}d'achat{% else %}de vente{% endif %} {{ doc.numero }}</h4>
+  <div>
+    {% if not doc.est_soldee %}
+      <a href="{% url 'reglement_nouveau' type_doc doc.pk %}" class="btn btn-success"><i class="bi bi-cash-coin"></i> Enregistrer un règlement</a>
+    {% endif %}
+    <button onclick="window.print()" class="btn btn-outline-primary"><i class="bi bi-printer"></i> Imprimer / Exporter</button>
+  </div>
+</div>
+<div class="card"><div class="card-body p-4">
+  <div class="row mb-4">
+    <div class="col-6">
+      <h5>FACTURE {% if type_doc == 'achat' %}D'ACHAT{% else %}DE VENTE{% endif %}</h5>
+      <p class="mb-0"><strong>N° :</strong> {{ doc.numero }}<br>
+      <strong>Date :</strong> {{ doc.date|date:'d/m/Y H:i' }}<br>
+      <strong>Établie par :</strong> {{ doc.utilisateur|default:'—' }}</p>
+    </div>
+    <div class="col-6 text-end">
+      {% if type_doc == 'achat' %}
+        <h6>Fournisseur</h6>
+        <p class="mb-0"><strong>{{ doc.fournisseur.nom }}</strong><br>{{ doc.fournisseur.adresse }}<br>{{ doc.fournisseur.telephone }}</p>
+      {% else %}
+        <h6>Client</h6>
+        <p class="mb-0"><strong>{{ doc.client.nom }}</strong><br>{{ doc.client.adresse }}<br>{{ doc.client.telephone }}</p>
+      {% endif %}
+    </div>
+  </div>
+  <table class="table table-bordered">
+    <thead class="table-light"><tr><th>Référence</th><th>Désignation</th><th class="text-center">Quantité</th><th class="text-end">P.U. HT</th><th class="text-end">Montant HT</th></tr></thead>
+    <tbody>
+    {% for l in doc.lignes.all %}
+      <tr>
+        <td>{{ l.produit.reference }}</td><td>{{ l.produit.designation }}</td>
+        <td class="text-center">{{ l.quantite }}</td>
+        <td class="text-end">{{ l.prix_unitaire }}</td><td class="text-end">{{ l.montant }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="row">
+    <div class="col-md-6">
+      <h6>Règlements</h6>
+      <table class="table table-sm">
+        <thead><tr><th>Date</th><th>Mode</th><th class="text-end">Montant</th></tr></thead>
+        <tbody>
+        {% for r in doc.reglements.all %}
+          <tr><td>{{ r.date|date:'d/m/Y' }}</td><td>{{ r.get_mode_paiement_display }}</td><td class="text-end">{{ r.montant }}</td></tr>
+        {% empty %}<tr><td colspan="3" class="text-muted">Aucun règlement.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="col-md-4 offset-md-2">
+      <table class="table table-sm">
+        <tr><th>Total HT</th><td class="text-end">{{ doc.montant_ht }}</td></tr>
+        <tr><th>TVA ({{ doc.taux_tva }} %)</th><td class="text-end">{{ doc.montant_tva }}</td></tr>
+        <tr class="table-light"><th>Total TTC</th><td class="text-end"><strong>{{ doc.montant_ttc }}</strong></td></tr>
+        <tr><th>Montant payé</th><td class="text-end">{{ doc.montant_paye }}</td></tr>
+        <tr><th>Reste à payer</th><td class="text-end"><strong>{{ doc.reste_a_payer }}</strong></td></tr>
+        <tr><th>Statut</th><td class="text-end">
+          {% if doc.est_soldee %}<span class="badge bg-success">Soldée</span>{% else %}<span class="badge bg-warning text-dark">Non soldée</span>{% endif %}
+        </td></tr>
+      </table>
+    </div>
+  </div>
+</div></div>
+{% endblock %}

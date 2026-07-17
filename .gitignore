@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+db.sqlite3
+patch.py
+patch2.py
+demo.py

@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block titre %}Tableau de bord{% endblock %}
+{% block contenu %}
+<h4 class="mb-4"><i class="bi bi-speedometer2"></i> Tableau de bord décisionnel</h4>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card text-bg-primary"><div class="card-body">
+    <div class="small">Chiffre d'affaires (TTC)</div><h4 class="mb-0">{{ chiffre_affaires }}</h4>
+    <div class="small">{{ nb_ventes }} vente(s)</div></div></div></div>
+  <div class="col-md-3"><div class="card text-bg-info"><div class="card-body">
+    <div class="small">Total des achats (TTC)</div><h4 class="mb-0">{{ total_achats }}</h4>
+    <div class="small">{{ nb_achats }} achat(s)</div></div></div></div>
+  <div class="col-md-3"><div class="card text-bg-success"><div class="card-body">
+    <div class="small">Valeur du stock</div><h4 class="mb-0">{{ valeur_stock }}</h4>
+    <div class="small">au prix d'achat</div></div></div></div>
+  <div class="col-md-3"><div class="card text-bg-dark"><div class="card-body">
+    <div class="small">Montants encaissés</div><h4 class="mb-0">{{ encaisse }}</h4>
+    <div class="small">règlements clients</div></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card border-danger"><div class="card-body">
+    <div class="small text-muted">Créances clients (à encaisser)</div>
+    <h5 class="text-danger mb-0">{{ creances }}</h5></div></div></div>
+  <div class="col-md-4"><div class="card border-warning"><div class="card-body">
+    <div class="small text-muted">Dettes fournisseurs (à payer)</div>
+    <h5 class="text-warning mb-0">{{ dettes }}</h5></div></div></div>
+  <div class="col-md-4"><div class="card border-secondary"><div class="card-body">
+    <div class="small text-muted">Produits en rupture / en alerte</div>
+    <h5 class="mb-0"><span class="text-danger">{{ produits_rupture|length }}</span> /
+      <span class="text-warning">{{ produits_alerte|length }}</span></h5></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8"><div class="card"><div class="card-header bg-white">
+    <strong>Évolution mensuelle des ventes et des achats (HT)</strong></div>
+    <div class="card-body"><canvas id="graphique-mensuel" height="90"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header bg-white">
+    <strong>Ventes des 15 derniers jours (HT)</strong></div>
+    <div class="card-body p-0"><table class="table table-sm mb-0">
+      {% for v in ventes_jour %}<tr><td>{{ v.jour|date:'d/m/Y' }}</td><td class="text-end">{{ v.total }}</td></tr>
+      {% empty %}<tr><td class="text-muted p-3">Aucune vente.</td></tr>{% endfor %}
+    </table></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card h-100"><div class="card-header bg-white"><strong><i class="bi bi-trophy"></i> Produits les plus vendus</strong></div>
+    <ul class="list-group list-group-flush">
+      {% for p in top_produits %}<li class="list-group-item d-flex justify-content-between">{{ p.designation }}<span class="badge bg-primary">{{ p.vendu }}</span></li>
+      {% empty %}<li class="list-group-item text-muted">Aucune vente.</li>{% endfor %}
+    </ul></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-header bg-white"><strong><i class="bi bi-graph-down"></i> Produits les moins vendus</strong></div>
+    <ul class="list-group list-group-flush">
+      {% for p in flop_produits %}<li class="list-group-item d-flex justify-content-between">{{ p.designation }}<span class="badge bg-secondary">{{ p.vendu }}</span></li>
+      {% empty %}<li class="list-group-item text-muted">Aucune vente.</li>{% endfor %}
+    </ul></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-header bg-white"><strong><i class="bi bi-cash-stack"></i> Produits les plus rentables</strong></div>
+    <ul class="list-group list-group-flush">
+      {% for p in produits_rentables %}<li class="list-group-item d-flex justify-content-between">{{ p.designation }}<span class="badge bg-success">{{ p.profit }}</span></li>
+      {% empty %}<li class="list-group-item text-muted">Aucune vente.</li>{% endfor %}
+    </ul></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card h-100"><div class="card-header bg-white"><strong><i class="bi bi-heart"></i> Clients les plus fidèles</strong></div>
+    <ul class="list-group list-group-flush">
+      {% for c in clients_fideles %}<li class="list-group-item d-flex justify-content-between">{{ c.nom }}<span class="badge bg-primary">{{ c.nb }} vente(s)</span></li>
+      {% empty %}<li class="list-group-item text-muted">Aucune vente.</li>{% endfor %}
+    </ul></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-header bg-white"><strong><i class="bi bi-star"></i> Clients — meilleur chiffre d'affaires</strong></div>
+    <ul class="list-group list-group-flush">
+      {% for c in clients_ca %}<li class="list-group-item d-flex justify-content-between">{{ c.nom }}<span class="badge bg-success">{{ c.total }}</span></li>
+      {% empty %}<li class="list-group-item text-muted">Aucune vente.</li>{% endfor %}
+    </ul></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-header bg-white"><strong><i class="bi bi-truck"></i> Fournisseurs les plus sollicités</strong></div>
+    <ul class="list-group list-group-flush">
+      {% for f in top_fournisseurs %}<li class="list-group-item d-flex justify-content-between">{{ f.nom }}<span class="badge bg-info text-dark">{{ f.nb }} achat(s)</span></li>
+      {% empty %}<li class="list-group-item text-muted">Aucun achat.</li>{% endfor %}
+    </ul></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6"><div class="card"><div class="card-header bg-white"><strong class="text-danger"><i class="bi bi-x-octagon"></i> Produits en rupture de stock</strong></div>
+    <ul class="list-group list-group-flush">
+      {% for p in produits_rupture %}<li class="list-group-item">{{ p.reference }} — {{ p.designation }}</li>
+      {% empty %}<li class="list-group-item text-muted">Aucun produit en rupture.</li>{% endfor %}
+    </ul></div></div>
+  <div class="col-md-6"><div class="card"><div class="card-header bg-white"><strong class="text-warning"><i class="bi bi-exclamation-triangle"></i> Produits proches du seuil d'alerte</strong></div>
+    <ul class="list-group list-group-flush">
+      {% for p in produits_alerte %}<li class="list-group-item d-flex justify-content-between">{{ p.reference }} — {{ p.designation }}<span class="badge bg-warning text-dark">{{ p.quantite_stock }} / seuil {{ p.seuil_alerte }}</span></li>
+      {% empty %}<li class="list-group-item text-muted">Aucun produit en alerte.</li>{% endfor %}
+    </ul></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const ventesMois = [{% for v in ventes_mois %}{ mois: '{{ v.mois|date:"m/Y" }}', total: {{ v.total|default:0 }} }{% if not forloop.last %},{% endif %}{% endfor %}];
+const achatsMois = [{% for a in achats_mois %}{ mois: '{{ a.mois|date:"m/Y" }}', total: {{ a.total|default:0 }} }{% if not forloop.last %},{% endif %}{% endfor %}];
+const labels = [...new Set([...ventesMois.map(v => v.mois), ...achatsMois.map(a => a.mois)])].sort(
+  (a, b) => a.split('/').reverse().join('') > b.split('/').reverse().join('') ? 1 : -1);
+function serie(data) { return labels.map(l => { const e = data.find(d => d.mois === l); return e ? e.total : 0; }); }
+new Chart(document.getElementById('graphique-mensuel'), {
+  type: 'bar',
+  data: {
+    labels: labels,
+    datasets: [
+      { label: 'Ventes (HT)', data: serie(ventesMois), backgroundColor: 'rgba(13,110,253,.7)' },
+      { label: 'Achats (HT)', data: serie(achatsMois), backgroundColor: 'rgba(13,202,240,.7)' }
+    ]
+  },
+  options: { responsive: true, scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}

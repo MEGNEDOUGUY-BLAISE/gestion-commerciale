@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block titre %}Produits{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4><i class="bi bi-box-seam"></i> Produits</h4>
+  <a href="{% url 'produit_nouveau' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nouveau produit</a>
+</div>
+<div class="card mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2">
+      <div class="col-md-4"><input type="text" name="q" value="{{ recherche }}" class="form-control" placeholder="Référence ou désignation..."></div>
+      <div class="col-md-3">
+        <select name="categorie" class="form-select">
+          <option value="">Toutes les catégories</option>
+          {% for c in categories %}<option value="{{ c.pk }}" {% if categorie_id == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.nom }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="stock" class="form-select">
+          <option value="">Tout le stock</option>
+          <option value="rupture" {% if stock_filtre == 'rupture' %}selected{% endif %}>En rupture</option>
+          <option value="alerte" {% if stock_filtre == 'alerte' %}selected{% endif %}>Sous le seuil d'alerte</option>
+        </select>
+      </div>
+      <div class="col-md-2"><button class="btn btn-outline-primary w-100"><i class="bi bi-search"></i> Rechercher</button></div>
+    </form>
+  </div>
+</div>
+<div class="card"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+  <thead class="table-light"><tr>
+    <th>Référence</th><th>Désignation</th><th>Catégorie</th>
+    <th class="text-end">Prix achat</th><th class="text-end">Prix vente</th>
+    <th class="text-center">Stock</th><th class="text-center">Seuil</th><th></th>
+  </tr></thead>
+  <tbody>
+  {% for p in produits %}
+    <tr>
+      <td>{{ p.reference }}</td><td>{{ p.designation }}</td><td>{{ p.categorie.nom }}</td>
+      <td class="text-end">{{ p.prix_achat }}</td><td class="text-end">{{ p.prix_vente }}</td>
+      <td class="text-center">
+        {% if p.en_rupture %}<span class="badge bg-danger">Rupture</span>
+        {% elif p.sous_seuil %}<span class="badge bg-warning text-dark">{{ p.quantite_stock }}</span>
+        {% else %}<span class="badge bg-success">{{ p.quantite_stock }}</span>{% endif %}
+      </td>
+      <td class="text-center">{{ p.seuil_alerte }}</td>
+      <td class="text-end">
+        <a href="{% url 'produit_modifier' p.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+        <a href="{% url 'produit_supprimer' p.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="8" class="text-center text-muted py-4">Aucun produit trouvé.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% endblock %}

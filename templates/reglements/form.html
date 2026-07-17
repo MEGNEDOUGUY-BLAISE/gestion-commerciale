@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block titre %}Règlement{% endblock %}
+{% block contenu %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-header bg-white"><h5 class="mb-0"><i class="bi bi-cash-coin"></i> Règlement — Facture {{ document.numero }}</h5></div>
+      <div class="card-body">
+        <p>Total TTC : <strong>{{ document.montant_ttc }}</strong><br>
+           Déjà payé : <strong>{{ document.montant_paye }}</strong><br>
+           Reste à payer : <strong class="text-danger">{{ document.reste_a_payer }}</strong></p>
+        <form method="post">{% csrf_token %}
+          {% for champ in form %}
+            <div class="mb-3">
+              <label class="form-label">{{ champ.label }}</label>
+              {{ champ }}
+              {% for e in champ.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button class="btn btn-success"><i class="bi bi-check-lg"></i> Enregistrer le paiement</button>
+          <a href="{% url type_doc|add:'_detail' document.pk %}" class="btn btn-secondary">Annuler</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

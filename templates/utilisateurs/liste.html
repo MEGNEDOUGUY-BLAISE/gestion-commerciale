@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block titre %}Utilisateurs{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4><i class="bi bi-person-gear"></i> Utilisateurs de l'application</h4>
+  <a href="{% url 'utilisateur_nouveau' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nouvel utilisateur</a>
+</div>
+<div class="card"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+  <thead class="table-light"><tr><th>Nom d'utilisateur</th><th>Nom complet</th><th>Email</th><th class="text-center">Administrateur</th><th class="text-center">Actif</th><th></th></tr></thead>
+  <tbody>
+  {% for u in utilisateurs %}
+    <tr>
+      <td>{{ u.username }}</td><td>{{ u.get_full_name }}</td><td>{{ u.email }}</td>
+      <td class="text-center">{% if u.is_staff %}<i class="bi bi-check-circle text-success"></i>{% else %}—{% endif %}</td>
+      <td class="text-center">{% if u.is_active %}<i class="bi bi-check-circle text-success"></i>{% else %}<i class="bi bi-x-circle text-danger"></i>{% endif %}</td>
+      <td class="text-end">
+        <a href="{% url 'utilisateur_modifier' u.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+        <a href="{% url 'utilisateur_supprimer' u.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% endblock %}
